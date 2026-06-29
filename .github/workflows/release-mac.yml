@@ -11,6 +11,7 @@ on:
 
 env:
   VCPKG_DEFAULT_BINARY_CACHE: ${{github.workspace}}/vcpkg_cache
+  VCPKG_VERSION: '2025.07.25'
 
 jobs:
   build:
@@ -47,8 +48,9 @@ jobs:
 
     - name: Bootstrap vcpkg
       run: |
-          git clone https://github.com/microsoft/vcpkg "$HOME/vcpkg"
-          export VCPKG_ROOT="$HOME/vcpkg"
+        git clone --branch ${{ env.VCPKG_VERSION }} --depth 1 https://github.com/microsoft/vcpkg "$HOME/vcpkg"
+        "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+        echo "VCPKG_ROOT=$HOME/vcpkg" >> "$GITHUB_ENV"
 
     - name: Configure
       run: |
@@ -65,6 +67,10 @@ jobs:
     - name: Create bundle
       run: |
         ${{github.workspace}}/build/vcpkg_installed/x64-osx-dynamic-release/tools/qt5/bin/macdeployqt ${{github.workspace}}/build/Candle/Candle.app
+
+    - name: Re-sign bundle
+      run: |
+        codesign --force --deep --sign - ${{github.workspace}}/build/Candle/Candle.app
 
     - name: Create image
       run: |

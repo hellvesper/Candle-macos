@@ -82,6 +82,57 @@ cmake --install .
 
 Executable can be found in `build/Candle` directory.
 
+Build instructions (macOS)
+------------------
+
+Preferred path for reproducible builds:
+
+* Install build tools
+
+```
+brew install automake autoconf-archive
+```
+
+* Bootstrap vcpkg
+
+```
+git clone --branch 2025.07.25 --depth 1 https://github.com/microsoft/vcpkg.git ~/vcpkg
+~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+```
+
+* Configure and build
+
+Apple Silicon:
+
+```
+cmake --preset osx-arm64-release
+cmake --build --preset osx-arm64-release --parallel 8
+cmake --install build --config Release
+build/vcpkg_installed/arm64-osx-dynamic-release/tools/qt5/bin/macdeployqt build/Candle/Candle.app
+codesign --force --deep --sign - build/Candle/Candle.app
+```
+
+Intel:
+
+```
+cmake --preset osx-x64-release
+cmake --build --preset osx-x64-release --parallel 8
+cmake --install build --config Release
+build/vcpkg_installed/x64-osx-dynamic-release/tools/qt5/bin/macdeployqt build/Candle/Candle.app
+codesign --force --deep --sign - build/Candle/Candle.app
+```
+
+Faster local path if you already use Homebrew Qt 5 on Apple Silicon:
+
+```
+brew install qt@5
+cmake --preset osx-arm64-homebrew-release
+cmake --build --preset osx-arm64-homebrew-release --parallel 8
+cmake --install build-macos-homebrew --config Release
+/opt/homebrew/opt/qt@5/bin/macdeployqt build-macos-homebrew/Candle/Candle.app
+codesign --force --deep --sign - build-macos-homebrew/Candle/Candle.app
+```
+
 Build instructions (Ubuntu, Raspberry Pi OS Trixie, Fedora 43)
 ------------------
 
